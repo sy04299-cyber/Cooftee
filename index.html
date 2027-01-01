@@ -145,6 +145,7 @@ header:after{background:#e6d0bbee}.chip,#menu{background:var(--card)}.stage{back
 .track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.track span,.track button{text-align:center;border-radius:99px;padding:8px 4px;font-size:13px;font-weight:700;background:var(--soft)}.track .done-step,.track button[aria-pressed=true]{background:var(--red);color:#fff}
 .oempty{align-items:center;text-align:center}
 #menu{grid-template-columns:repeat(5,1fr)!important;width:min(440px,94vw)}
+#sform[hidden],#login[hidden]{display:none}#sform input{font:inherit;padding:10px 14px;border:0;border-radius:99px;background:var(--bg);color:var(--ink)}
 </style></head><body>
 <header><a id="brand" href="#home"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><clipPath id="lc"><path d="M7 12h22l-3 24H10z"/></clipPath><path d="M29 17q10 1 5 10l-7 2" fill="none" stroke="#5a3323" stroke-width="3"/><path d="M7 12h22l-3 24H10z" fill="#fff"/><g clip-path="url(#lc)"><rect id="lf" x="0" y="12" width="40" height="24" fill="#c4281c"/></g><path d="M7 12h22l-3 24H10z" fill="none" stroke="#5a3323" stroke-width="3" stroke-linejoin="round"/><path class="st" d="M14 9q-4-4 0-8M22 9q-4-4 0-8" fill="none" stroke="#5a3323" stroke-width="2" stroke-linecap="round"/></svg><b>Stripe Cup</b></a><div id="nav"><button id="mb" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span>Menu <em id="count">0</em></button><nav id="menu"><span id="blob"></span><a href="#home" style="--i:0"><i>⌂</i><span><b>Home</b><small>What we do</small></span></a><a href="#drinks" style="--i:1"><i>☕</i><span><b>Menu</b><small>House drinks</small></span></a><a href="#build" style="--i:2"><i>✚</i><span><b>Build yours</b><small>Your own recipe</small></span></a><a href="#cart" style="--i:3"><i>🛍</i><span><b>Cart</b><small>Review and pay</small></span></a><a href="#orders" style="--i:4"><i>🧾</i><span><b>Orders</b></span></a></nav></div></header>
 <main>
@@ -159,7 +160,7 @@ header:after{background:#e6d0bbee}.chip,#menu{background:var(--card)}.stage{back
 <div class="page" id="p-build"><div class="split"><div class="b panel stage"><canvas id="cup" aria-label="Your drink in 3D. Drag to turn."></canvas><div id="pop" role="alert" hidden><p id="popText"></p><button id="popYes" hidden>Yes, continue</button> <button id="popOk">OK</button></div><p><b id="full">0% full</b></p><div id="track"><div id="meter"></div></div><button id="lidBtn">Put the lid on</button></div>
 <div class="a panel"><h2>Build yours</h2><p><b>Cup</b></p><div class="row" id="cups"></div><p><b>Base</b></p><div class="row" id="g0"></div><p><b>Milk and foam</b></p><div class="row" id="g1"></div><p><b>Flavour</b></p><div class="row" id="g2"></div><p><b>Toppings</b></p><div class="row" id="g3"></div><p id="sum">Pick an ingredient. Tap it again to remove it.</p><h2 id="price">₹80</h2><div class="row"><button data-mag id="payNow" class="cta">Pay now</button><button data-mag id="add">Add to cart</button><button data-mag id="clear">Empty the cup</button></div><p id="msg" role="status"></p></div></div></div>
 <div class="page" id="p-cart"><div class="split"><div class="a panel rv"><h2>Your cart</h2><div id="items">Your cart is empty. Build a drink first.</div></div><div class="b panel rv"><h2 id="total">₹0</h2><button data-mag id="order">Place order</button><p id="done" role="status" style="margin-top:14px">This is a demo, so no payment is taken.</p></div></div></div>
-<div class="page" id="p-pay"><div id="payBody"></div></div><div class="page" id="p-orders"><div class="owrap"><h2>Orders</h2><p id="dbmsg" role="status">Loading your orders…</p><div id="otabs" hidden><button data-v="mine" aria-pressed="true">My orders</button><button data-v="staff" aria-pressed="false">Staff view</button></div><div id="mine" class="orders"></div><div id="staff" hidden><div id="all" class="orders"></div></div></div></div></main><div id="dock" hidden><div id="tube"><div id="juice"></div><input id="vol" type="range" min="0" max="100" value="60" aria-label="Music volume"><output id="pct">60</output></div><button id="mute" title="Click to mute, drag to move" aria-pressed="false" aria-label="Mute music"><span class="eq"><i></i><i></i><i></i><i></i></span></button><em>♪</em><em>♫</em><em>♪</em></div><ul id="list" hidden></ul><div id="dot"></div><div id="ring"></div>
+<div class="page" id="p-pay"><div id="payBody"></div></div><div class="page" id="p-orders"><div class="owrap"><h2>Orders</h2><p id="dbmsg" role="status">Loading your orders…</p><div id="otabs" hidden><button data-v="mine" aria-pressed="true">My orders</button><button data-v="staff" aria-pressed="false">Staff view</button></div><div id="mine" class="orders"></div><div id="staff" hidden><div id="all" class="orders"></div></div><button id="login" hidden>Staff sign in</button><form id="sform" class="ocard" hidden style="max-width:340px;margin-top:12px"><input id="semail" type="email" placeholder="Staff email" required><input id="spass" type="password" placeholder="Password" required><button class="cta">Sign in</button></form></div></div></main><div id="dock" hidden><div id="tube"><div id="juice"></div><input id="vol" type="range" min="0" max="100" value="60" aria-label="Music volume"><output id="pct">60</output></div><button id="mute" title="Click to mute, drag to move" aria-pressed="false" aria-label="Mute music"><span class="eq"><i></i><i></i><i></i><i></i></span></button><em>♪</em><em>♫</em><em>♪</em></div><ul id="list" hidden></ul><div id="dot"></div><div id="ring"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -359,6 +360,8 @@ b.animate([{scale:'1'},{scale:'.88 .94'},{scale:'1.08 1.04'},{scale:'.98'},{scal
 const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);
 r.animate([{transform:'scale(.1)',opacity:.9},{transform:'scale(1)',opacity:0}],{duration:500,easing:'ease-out'}).onfinish=()=>r.remove()})})();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
 <script>
 (()=>{const $=i=>document.getElementById(i),STEPS=['Received','Brewing','Ready'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -374,13 +377,22 @@ if(staff)$('all').innerHTML=[...all].sort((a,b)=>b.at-a.at).map(o=>card(o,1)).jo
 $('otabs').hidden=!staff;$('mine').hidden=view!='mine';$('staff').hidden=!staff||view!='staff';[...$('otabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==view))}
 $('otabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;draw()}};
 const fail=e=>{$('dbmsg').textContent='Orders could not be loaded just now.'};
-const ready=(async()=>{if(!window.claude)return false;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return false;uid=await u.id();if(!uid)return false;db=d;staff=!!(await u.canEdit());
-db.doc('orders/'+uid).onSnapshot(x=>{mine=list(x.data());$('dbmsg').textContent='';draw()},fail);
-db.collection('status').onSnapshot(q=>{state={};q.docs.forEach(x=>state[x.id]=x.data().s);draw()},fail);
-if(staff)db.collection('orders').onSnapshot(q=>{all=q.docs.flatMap(x=>list(x.data()));draw()},fail);return true})().catch(()=>false);
-ready.then(ok=>{if(!ok){$('dbmsg').textContent='Sign in on the live site to save and see orders.';draw()}});
-window.saveOrder=o=>chain=chain.then(async()=>{if(!await ready)return 'Not saved: sign in on the live site to keep orders.';
-try{const ref=db.doc('orders/'+uid),x=await ref.get();await ref.set({list:[...list(x.data()),o].slice(-100)});return 'Your order is saved.'}catch(e){return 'Your order could not be saved.'}});
-$('all').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b||!db)return;try{await db.doc('status/'+b.dataset.no).set({s:b.dataset.s})}catch(x){$('dbmsg').textContent='The status could not be updated.'}}})();
+let sb=null;
+const say=t=>$('dbmsg').textContent=t;
+async function load(){const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
+if(error)return say('Orders could not be loaded just now.');say('');state={};
+const rows=data.map(r=>{state[r.no]=r.status;return{no:r.no,at:Date.parse(r.created_at),total:r.total,method:r.method,drinks:r.drinks,user:r.user_id}});
+mine=rows.filter(o=>o.user==uid);all=staff?rows:[];draw()}
+const ready=(async()=>{const c=window.SUPA||{};if(!window.supabase||!c.url||c.url.startsWith('YOUR'))return false;
+sb=supabase.createClient(c.url,c.key);let{data:{session}}=await sb.auth.getSession();
+if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+uid=session.user.id;staff=!!(await sb.rpc('is_staff')).data;$('login').hidden=false;$('login').textContent=staff?'Staff sign out':'Staff sign in';await load();return true})().catch(()=>false);
+ready.then(ok=>{if(!ok){say('The order database is not connected yet.');draw()}});
+window.saveOrder=async o=>{if(!await ready)return 'The database is not connected, so this order was not saved.';
+const{error}=await sb.from('orders').insert({no:o.no,drinks:o.drinks,total:o.total,method:o.method});if(error)return 'Your order could not be saved.';load();return 'Your order is saved.'};
+$('all').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const{error}=await sb.from('orders').update({status:b.dataset.s}).eq('no',b.dataset.no);error?say('The status could not be updated.'):load()};
+$('login').onclick=async()=>{if(staff){await sb.auth.signOut();location.reload()}else $('sform').hidden=!$('sform').hidden};
+$('sform').onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('semail').value,password:$('spass').value});error?say('Sign in failed. Check the email and password.'):location.reload()};
+setInterval(()=>{if(staff!==null&&sb&&uid&&location.hash=='#orders')load()},8000)})();
 </script>
 </body></html>
