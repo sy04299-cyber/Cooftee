@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Stripe Cup staff</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6d0bb;color:#2a1611;font:16px/1.5 system-ui,sans-serif;padding:24px}
+main{max-width:1040px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card{background:#f7eadc;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px}
+form{max-width:360px;margin:30px auto}input,button{font:inherit;border:0;border-radius:99px;padding:11px 16px}input{background:#fff}
+button{background:#e4cbb3;cursor:pointer;font-weight:700}button.on,.main{background:#c4281c;color:#fff}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.row button{flex:1;padding:9px 4px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><h1>Stripe Cup staff</h1><button id="out" hidden>Sign out</button></header>
+<p id="msg" role="status"></p>
+<form id="form" class="card"><input id="email" type="email" placeholder="Staff email" autocomplete="username" required><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button class="main">Sign in</button></form>
+<div id="list"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i),STEPS=['Received','Brewing','Ready'];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=t=>$('msg').textContent=t;
+// its own storage key, so staff sign-in never replaces a customer session
+const sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{storageKey:'stripe-staff'}});
+let timer;
+async function load(){const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
+if(error)return say('Could not load orders: '+error.message);
+$('list').innerHTML=data.map(o=>`<article class="card"><div class="row"><b>#${esc(o.no)}</b><b>₹${esc(o.total)}</b></div><small>${esc(new Date(o.created_at).toLocaleString())} · ${esc(o.method)}</small>${(o.drinks||[]).map(d=>`<div><b>${esc(d.cup)} cup</b>: ${esc(d.m)}</div>`).join('')}<div class="row">${STEPS.map(x=>`<button data-no="${esc(o.no)}" data-s="${x}" class="${x==o.status?'on':''}">${x}</button>`).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}
+async function start(){clearInterval(timer);const{data:{session}}=await sb.auth.getSession();
+$('form').hidden=!!session;$('out').hidden=!session;$('list').innerHTML='';if(!session)return;
+const{data,error}=await sb.rpc('is_staff');
+if(error)return say('Staff check failed: '+error.message);
+if(!data)return say(`Signed in as ${session.user.email}, but this account is not on the staff list. Add it in Supabase SQL Editor, then reload.`);
+say('');await load();timer=setInterval(load,8000)}
+$('form').onsubmit=async e=>{e.preventDefault();say('Signing in…');const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+if(error)return say('Sign in failed: '+error.message);$('pass').value='';start()};
+$('out').onclick=async()=>{await sb.auth.signOut();say('');start()};
+$('list').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const{data,error}=await sb.from('orders').update({status:b.dataset.s}).eq('no',b.dataset.no).select('no');
+if(error||!data.length)return say('Status was not changed'+(error?': '+error.message:'.'));say('');load()};
+start();
+</script></body></html>
