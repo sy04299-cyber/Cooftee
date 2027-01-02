@@ -9,11 +9,19 @@ button{background:#e4cbb3;cursor:pointer;font-weight:700}button.on,.main{backgro
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}.row button{flex:1;padding:9px 4px}
 [hidden]{display:none!important}
+section,#dform{margin-bottom:16px}#dform{max-width:none;margin:0 0 30px}.item{padding:8px 0}.item span{flex:1}.item button{flex:0 0 auto}.item input[type=number]{width:90px}#picks{display:flex;flex-wrap:wrap;gap:12px}select{font:inherit;border:0;border-radius:99px;padding:11px 16px;background:#fff}
 </style></head><body><main>
 <header><h1>Stripe Cup staff</h1><button id="out" hidden>Sign out</button></header>
 <p id="msg" role="status"></p>
 <form id="form" class="card"><input id="email" type="email" placeholder="Staff email" autocomplete="username" required><input id="pass" type="password" placeholder="Password" autocomplete="current-password" required><button class="main">Sign in</button></form>
-<div id="list"></div></main>
+<nav id="tabs" class="row" hidden><button data-v="list" class="on">Orders</button><button data-v="menu">Menu &amp; prices</button></nav><br>
+<div id="list"></div>
+<div id="menu" hidden>
+<section class="card"><h2>Cup price</h2><label>Base price for every drink ₹ <input id="cupprice" type="number" min="0"></label></section>
+<section class="card"><h2>Ingredients</h2><small>Price of one standard serving. Untick to mark it sold out.</small><div id="ings"></div></section>
+<section class="card"><h2>House drinks</h2><div id="drinks"></div></section>
+<form id="dform" class="card"><h2 id="dtitle">Add a drink</h2><input id="dname" placeholder="Drink name" maxlength="40" required><select id="dtype"><option>Coffee</option><option>Tea</option></select><select id="dcup"><option>Takeaway</option><option>Mug</option><option>Glass</option><option>Teacup</option></select><div id="picks"></div><button class="main">Save drink</button><button type="reset">Clear</button></form>
+</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
@@ -27,15 +35,33 @@ async function load(){const{data,error}=await sb.from('orders').select('*').orde
 if(error)return say('Could not load orders: '+error.message);
 $('list').innerHTML=data.map(o=>`<article class="card"><div class="row"><b>#${esc(o.no)}</b><b>₹${esc(o.total)}</b></div><small>${esc(new Date(o.created_at).toLocaleString())} · ${esc(o.method)}</small>${(o.drinks||[]).map(d=>`<div><b>${esc(d.cup)} cup</b>: ${esc(d.m)}</div>`).join('')}<div class="row">${STEPS.map(x=>`<button data-no="${esc(o.no)}" data-s="${x}" class="${x==o.status?'on':''}">${x}</button>`).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}
 async function start(){clearInterval(timer);const{data:{session}}=await sb.auth.getSession();
-$('form').hidden=!!session;$('out').hidden=!session;$('list').innerHTML='';if(!session)return;
+$('form').hidden=!!session;$('out').hidden=!session;$('list').innerHTML='';$('tabs').hidden=true;$('menu').hidden=true;$('list').hidden=false;if(!session)return;
 const{data,error}=await sb.rpc('is_staff');
 if(error)return say('Staff check failed: '+error.message);
 if(!data)return say(`Signed in as ${session.user.email}, but this account is not on the staff list. Add it in Supabase SQL Editor, then reload.`);
-say('');await load();timer=setInterval(load,8000)}
+say('');$('tabs').hidden=false;await load();timer=setInterval(load,8000)}
 $('form').onsubmit=async e=>{e.preventDefault();say('Signing in…');const{error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
 if(error)return say('Sign in failed: '+error.message);$('pass').value='';start()};
 $('out').onclick=async()=>{await sb.auth.signOut();say('');start()};
 $('list').onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;const{data,error}=await sb.from('orders').update({status:b.dataset.s}).eq('no',b.dataset.no).select('no');
 if(error||!data.length)return say('Status was not changed'+(error?': '+error.message:'.'));say('');load()};
+let ings=[],drinks=[],base=0,editing=null;
+async function loadMenu(){const[a,b,c]=await Promise.all([sb.from('shop').select('*'),sb.from('ingredients').select('*').order('name'),sb.from('drinks').select('*').order('id')]);
+const err=a.error||b.error||c.error;if(err)return say('Menu could not load (have you run menu.sql?): '+err.message);
+base=a.data[0]?.cup_price??80;ings=b.data;drinks=c.data;$('cupprice').value=base;
+$('ings').innerHTML=ings.map(i=>`<div class="row item"><span>${esc(i.name)}</span>₹<input type="number" min="0" value="${i.price}" data-p="${esc(i.name)}" aria-label="${esc(i.name)} price"><label><input type="checkbox" data-a="${esc(i.name)}" ${i.available?'checked':''}> Available</label></div>`).join('');
+const price=d=>base+d.items.reduce((t,n)=>t+(ings.find(i=>i.name==n)?.price||0),0);
+$('drinks').innerHTML=drinks.map(d=>`<div class="row item"><span><b>${esc(d.name)}</b> ₹${price(d)}<br><small>${esc(d.cup)}: ${esc(d.items.join(', '))}</small></span><button data-edit="${d.id}">Edit</button><button data-del="${d.id}">Delete</button></div>`).join('')||'<p>No drinks yet.</p>';
+if(!$('picks').children.length)$('picks').innerHTML=ings.map(i=>`<label><input type="checkbox" value="${esc(i.name)}"> ${esc(i.name)}</label>`).join('')}
+async function done(q){const{data,error}=await q.select();if(error||!data.length)say('Not saved'+(error?': '+error.message:'. Is this account on the staff list?'));else say('Saved.');await loadMenu()}
+const num=v=>Math.max(0,Math.round(+v)||0);
+$('tabs').onclick=e=>{const v=e.target.dataset.v;if(!v)return;[...$('tabs').children].forEach(b=>b.className=b.dataset.v==v?'on':'');$('list').hidden=v!='list';$('menu').hidden=v!='menu';say('');if(v=='menu')loadMenu()};
+$('cupprice').onchange=e=>done(sb.from('shop').update({cup_price:num(e.target.value)}).eq('id',true));
+$('ings').onchange=e=>{const t=e.target;if(t.dataset.p)done(sb.from('ingredients').update({price:num(t.value)}).eq('name',t.dataset.p));if(t.dataset.a)done(sb.from('ingredients').update({available:t.checked}).eq('name',t.dataset.a))};
+$('drinks').onclick=e=>{const{edit,del}=e.target.dataset;if(del&&confirm('Delete this drink?'))done(sb.from('drinks').delete().eq('id',del));
+if(edit){const d=drinks.find(x=>x.id==edit);editing=d.id;$('dtitle').textContent='Edit drink';$('dname').value=d.name;$('dtype').value=d.type;$('dcup').value=d.cup;$('picks').querySelectorAll('input').forEach(i=>i.checked=d.items.includes(i.value));$('dform').scrollIntoView()}};
+$('dform').onreset=()=>{editing=null;$('dtitle').textContent='Add a drink'};
+$('dform').onsubmit=async e=>{e.preventDefault();const items=[...$('picks').querySelectorAll('input:checked')].map(i=>i.value);if(!items.length||items.length>10)return say('Pick 1 to 10 ingredients.');
+const row={name:$('dname').value.trim(),type:$('dtype').value,cup:$('dcup').value,items};const id=editing;$('dform').reset();await done(id?sb.from('drinks').update(row).eq('id',id):sb.from('drinks').insert(row))};
 start();
 </script></body></html>

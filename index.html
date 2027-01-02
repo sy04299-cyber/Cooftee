@@ -147,6 +147,7 @@ header:after{background:#e6d0bbee}.chip,#menu{background:var(--card)}.stage{back
 #menu{grid-template-columns:repeat(5,1fr)!important;width:min(440px,94vw)}
 #sform[hidden],#login[hidden]{display:none}#sform input{font:inherit;padding:10px 14px;border:0;border-radius:99px;background:var(--bg);color:var(--ink)}
 .orders .track span{background:none;border-top:5px solid var(--soft);border-radius:0}.orders .track .done-step{background:none;color:var(--ink);border-color:var(--red)}
+[data-i][hidden]{display:none}
 </style></head><body>
 <header><a id="brand" href="#home"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><clipPath id="lc"><path d="M7 12h22l-3 24H10z"/></clipPath><path d="M29 17q10 1 5 10l-7 2" fill="none" stroke="#5a3323" stroke-width="3"/><path d="M7 12h22l-3 24H10z" fill="#fff"/><g clip-path="url(#lc)"><rect id="lf" x="0" y="12" width="40" height="24" fill="#c4281c"/></g><path d="M7 12h22l-3 24H10z" fill="none" stroke="#5a3323" stroke-width="3" stroke-linejoin="round"/><path class="st" d="M14 9q-4-4 0-8M22 9q-4-4 0-8" fill="none" stroke="#5a3323" stroke-width="2" stroke-linecap="round"/></svg><b>Stripe Cup</b></a><div id="nav"><button id="mb" aria-expanded="false"><span class="burger"><i></i><i></i><i></i></span>Menu <em id="count">0</em></button><nav id="menu"><span id="blob"></span><a href="#home" style="--i:0"><i>⌂</i><span><b>Home</b><small>What we do</small></span></a><a href="#drinks" style="--i:1"><i>☕</i><span><b>Menu</b><small>House drinks</small></span></a><a href="#build" style="--i:2"><i>✚</i><span><b>Build yours</b><small>Your own recipe</small></span></a><a href="#cart" style="--i:3"><i>🛍</i><span><b>Cart</b><small>Review and pay</small></span></a><a href="#orders" style="--i:4"><i>🧾</i><span><b>Orders</b></span></a></nav></div></header>
 <main>
@@ -254,7 +255,7 @@ if(v>top){say(top<max?`That would overflow. ${n} can be at most ${top} ${unit} i
 amt[n]=v;if(v>old)pour(n);fill=true;refresh()}
 function remove(n){mix=mix.filter(x=>x!=n);delete amt[n];$('pop').hidden=true;dirty=true;refresh()}
 function empty(){timers.forEach(clearTimeout);mix=[];amt={};$('pop').hidden=true;closed=false;lidBtn();dirty=true;refresh()}
-const cost=()=>80+mix.reduce((a,n)=>a+Math.round(I[n][1]*amt[n]/U[n][0]),0);
+const cost=()=>(window.CUP_PRICE??80)+mix.reduce((a,n)=>a+Math.round(I[n][1]*amt[n]/U[n][0]),0);
 function price(){$('price').textContent='₹'+cost()}
 let shown='';
 function refresh(){price();const u=Math.round(used());$('full').textContent=`${total()} of ${CAP[cup]} ml (${u}%)`;$('meter').style.width=u+'%';
@@ -283,7 +284,7 @@ function mk(id,t,f){const b=document.createElement('button');b.textContent=t;b.d
 names.forEach(n=>mk('cups',n,()=>setCup(n)));
 Object.keys(I).forEach(n=>{const b=mk('g'+I[n][3],n,()=>{add(n);showBar(n)});b.dataset.i=n;b.onpointerenter=e=>{if(e.pointerType!='touch')showBar(n)};b.onpointerleave=e=>{if(e.pointerType!='touch')later()}});
 const D=[['Cappuccino','Coffee','Mug',['Espresso','Milk','Foam','Cinnamon']],['Iced caramel latte','Coffee','Glass',['Espresso','Oat milk','Caramel','Ice']],['Mocha to go','Coffee','Takeaway',['Espresso','Chocolate','Milk','Foam']],['Lemon honey tea','Tea','Teacup',['Green tea','Honey','Lemon','Mint']],['Boba milk tea','Tea','Glass',['Black tea','Milk','Boba','Ice']],['Matcha latte','Tea','Mug',['Matcha','Oat milk','Vanilla','Foam']]];
-function show(f){press('filters',f);$('grid').innerHTML='';D.filter(d=>f=='All'||d[1]==f).forEach(([n,,c,m])=>{const e=document.createElement('article');e.className='item';e.innerHTML=`<div class="art" style="background:radial-gradient(circle,${m.filter(x=>I[x][2]).map((x,i,a)=>I[x][0]+' '+i*70/a.length+'% '+(i+1)*70/a.length+'%').reverse().reverse()},${I[m[0]][0]} 0)"></div><h3>${n}</h3><p>${m.join(', ')}</p><b>₹${80+m.reduce((s,x)=>s+I[x][1],0)} in a ${c.toLowerCase()}</b><button data-mag>Pour this</button>`;
+function show(f){press('filters',f);$('grid').innerHTML='';D.filter(d=>f=='All'||d[1]==f).forEach(([n,,c,m])=>{const e=document.createElement('article');e.className='item';e.innerHTML=`<div class="art" style="background:radial-gradient(circle,${m.filter(x=>I[x][2]).map((x,i,a)=>I[x][0]+' '+i*70/a.length+'% '+(i+1)*70/a.length+'%').reverse().reverse()},${I[m[0]][0]} 0)"></div><h3>${n}</h3><p>${m.join(', ')}</p><b>₹${(window.CUP_PRICE??80)+m.reduce((s,x)=>s+I[x][1],0)} in a ${c.toLowerCase()}</b><button data-mag>Pour this</button>`;
 e.querySelector('button').onclick=()=>{empty();setCup(c);location.hash='build';timers=m.map((x,i)=>setTimeout(()=>add(x),700+i*900))};$('grid').append(e)})}
 ['All','Coffee','Tea'].forEach(f=>mk('filters',f,()=>show(f)));show('All');setCup('Takeaway');
 function renderCart(){$('count').textContent=cart.length;$('items').innerHTML=cart.length?cart.map((c,i)=>`<p class="line"><span><b>${c.cup}</b>: ${c.m}</span>₹${c.p}<button onclick="cart.splice(${i},1);renderCart()">Remove</button></p>`).join(''):'Your cart is empty. Build a drink first.';$('total').textContent='₹'+cart.reduce((s,c)=>s+c.p,0)}
@@ -368,12 +369,18 @@ r.animate([{transform:'scale(.1)',opacity:.9},{transform:'scale(1)',opacity:0}],
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let sb=null,uid=null,mine=[];
 const say=t=>$('dbmsg').textContent=t;
+async function loadMenu(){const[a,b,c]=await Promise.all(['shop','ingredients','drinks'].map(t=>sb.from(t).select('*')));
+if(a.error||b.error||c.error)return;
+if(a.data[0])window.CUP_PRICE=a.data[0].cup_price;
+const off=[];b.data.forEach(r=>{if(!I[r.name])return;I[r.name][1]=r.price;const btn=document.querySelector(`[data-i="${r.name}"]`);btn.hidden=!r.available;if(!r.available){off.push(r.name);if(mix.includes(r.name))remove(r.name)}});
+D.length=0;c.data.sort((x,y)=>x.id-y.id).forEach(d=>{const items=d.items.filter(n=>I[n]);if(items.length&&!items.some(n=>off.includes(n)))D.push([d.name.replace(/[<>&"']/g,''),d.type,d.cup,items])});
+show('All');refresh()}
 function draw(){$('mine').innerHTML=mine.map(o=>{const at=Math.max(0,STEPS.indexOf(o.status));
 return `<article class="ocard"><div class="orow"><h3>#${esc(o.no)}</h3><em class="badge s${at}">${STEPS[at]}</em></div><small>${esc(new Date(o.created_at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}))}</small>${(o.drinks||[]).map(d=>`<div class="odrink"><div class="orow"><b>${esc(d.cup)} cup</b><span>₹${esc(d.p)}</span></div><ul>${String(d.m??'').split(', ').map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}<div class="orow ototal"><span>${esc(o.method)} (demo)</span><b>₹${esc(o.total)}</b></div><div class="track">${STEPS.map((x,i)=>`<span class="${i<=at?'done-step':''}">${x}</span>`).join('')}</div></article>`}).join('')||'<div class="ocard oempty"><p>You have no orders yet.</p><a class="cta" href="#build">Build a drink</a></div>'}
 async function load(){const{data,error}=await sb.from('orders').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(50);
 if(error)return say('Orders could not be loaded: '+error.message);say('');mine=data;draw()}
 const ready=(async()=>{const c=window.SUPA||{};if(!window.supabase||!c.url)return false;
-sb=supabase.createClient(c.url,c.key);let{data:{session}}=await sb.auth.getSession();
+sb=supabase.createClient(c.url,c.key);loadMenu().catch(()=>{});let{data:{session}}=await sb.auth.getSession();
 let stale=false;if(session){const u=await sb.auth.getUser();stale=!!u.error&&[401,403,404].includes(u.error.status)}
 if(session&&(stale||!session.user.is_anonymous)){await sb.auth.signOut({scope:'local'});session=null}
 if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
